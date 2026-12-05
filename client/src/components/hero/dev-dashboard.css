@@ -1,0 +1,500 @@
+/* =====================================================
+   DEV DASHBOARD (hero, right side) — see DevDashboard.jsx
+
+   .cxd is a size container; the scene's font-size is a share
+   of its width (cqw) and every other size is in em, so the
+   whole picture scales as one piece. On narrow containers the
+   share goes up (bigger text) and side details are dropped.
+===================================================== */
+
+.cxd {
+  container: cxd / inline-size;
+  width: 100%;
+}
+
+.cxd-scene {
+  /* space around the window for the cards to hang into */
+  --pad-top: 3.4em;
+  --pad-right: 3.8em;
+  --pad-bottom: 4.6em;
+  --pad-left: 2.6em;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  position: relative;
+  padding: var(--pad-top) var(--pad-right) var(--pad-bottom) var(--pad-left);
+  font-size: 1.6cqw;
+  font-family: Outfit, Inter, sans-serif;
+  color: #0d1b3e;
+  user-select: none;
+}
+
+.cxd-glow {
+  position: absolute;
+  inset: 2% 0 4% 6%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(47, 123, 255, 0.2), transparent);
+}
+
+.cxd-plate {
+  position: absolute;
+  inset: var(--pad-top) var(--pad-right) var(--pad-bottom) var(--pad-left);
+  border-radius: 1.6em;
+  background: linear-gradient(140deg, #1a5ff0 0%, #3a85ff 55%, #8fbcff 100%);
+  box-shadow: 0 2.4em 4em -2em rgba(26, 95, 240, 0.55);
+}
+
+/* =====================================================
+   WINDOW
+===================================================== */
+
+.cxd-window {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  border: 1px solid rgba(148, 175, 230, 0.14);
+  border-radius: 1.3em;
+  background: #0b1325;
+  box-shadow:
+    0 3em 5em -2.4em rgba(9, 30, 90, 0.7),
+    0 1em 2em -1em rgba(9, 30, 90, 0.35);
+}
+
+.cxd-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 1.4em;
+  height: 3em;
+  padding: 0 1.2em;
+  background: #0e182d;
+  border-bottom: 1px solid rgba(148, 175, 230, 0.08);
+}
+
+.cxd-lights {
+  display: flex;
+  gap: 0.5em;
+}
+
+.cxd-lights i {
+  display: block;
+  width: 0.85em;
+  height: 0.85em;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+
+.cxd-lights i:nth-child(2) { background: #febc2e; }
+.cxd-lights i:nth-child(3) { background: #28c840; }
+
+.cxd-tabs {
+  display: flex;
+  align-self: stretch;
+  align-items: flex-end;
+  gap: 0.15em;
+}
+
+.cxd-tab {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  height: 2.35em;
+  padding: 0 1.1em;
+  border-radius: 0.6em 0.6em 0 0;
+  font-family: var(--mono);
+  font-size: 0.92em;
+  color: #63728f;
+  white-space: nowrap;
+}
+
+.cxd-tab b {
+  font-size: 0.78em;
+  font-weight: 700;
+}
+
+.cxd-tab.is-active {
+  background: #0b1325;
+  color: #e2e9f6;
+  box-shadow: inset 0 2px 0 #3d8bff;
+}
+
+.cxd-body {
+  display: grid;
+  grid-template-columns: 3.4em minmax(0, 1fr);
+}
+
+.cxd-activity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.35em;
+  padding: 1.2em 0 1.1em;
+  background: #0e182d;
+  border-right: 1px solid rgba(148, 175, 230, 0.08);
+  color: #4c5b78;
+}
+
+.cxd-activity .is-active {
+  color: #e2e9f6;
+}
+
+.cxd-activity .cxd-push {
+  margin-top: auto;
+}
+
+.cxd-main {
+  min-width: 0;
+}
+
+.cxd-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.85em 1.5em 0.25em;
+  font-family: var(--mono);
+  font-size: 0.8em;
+  color: #4c5b78;
+}
+
+.cxd-crumbs span {
+  color: #8d9bb6;
+}
+
+/* ---------- code ---------- */
+
+.cxd-editor {
+  padding: 0.4em 0 1em;
+  font-family: var(--mono);
+  font-size: 1.06em;
+  line-height: 1.72;
+  white-space: pre;
+}
+
+.cxd-line {
+  display: flex;
+  min-height: 1.72em;
+}
+
+.cxd-line.is-active {
+  background: linear-gradient(90deg, rgba(110, 155, 255, 0.09), rgba(110, 155, 255, 0.02));
+}
+
+.cxd-ln {
+  flex: none;
+  width: 3em;
+  padding-right: 1.3em;
+  text-align: right;
+  color: #34415c;
+}
+
+.cxd-line.is-active .cxd-ln {
+  color: #a9b7d0;
+}
+
+.cxd-caret {
+  display: inline-block;
+  width: 0.12em;
+  min-width: 2px;
+  height: 1.2em;
+  margin-left: 1px;
+  vertical-align: -0.22em;
+  background: #6cc4ff;
+  animation: cx-caret 1s steps(1) infinite;
+}
+
+.cxd-caret--term {
+  background: #dbe4f3;
+}
+
+/* ---------- terminal ---------- */
+
+.cxd-term {
+  padding: 0.8em 1.5em 1.2em;
+  background: #09101e;
+  border-top: 1px solid rgba(148, 175, 230, 0.1);
+  font-family: var(--mono);
+}
+
+.cxd-term-head {
+  display: flex;
+  align-items: center;
+  gap: 1.5em;
+  margin-bottom: 0.65em;
+  font-size: 0.7em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #4c5b78;
+}
+
+.cxd-term-head .is-active {
+  padding-bottom: 0.25em;
+  color: #dbe4f3;
+  box-shadow: inset 0 -1px 0 #3d8bff;
+}
+
+.cxd-term-state {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-left: auto;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: #febc2e;
+}
+
+.cxd-term-state i {
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: currentColor;
+  animation: cx-glow 1s ease-in-out infinite;
+}
+
+.cxd-term-state.is-done {
+  color: #4ade80;
+}
+
+.cxd-term-state.is-done i {
+  animation: none;
+}
+
+.cxd-term-line {
+  font-size: 0.94em;
+  line-height: 1.75;
+  white-space: pre;
+  transition:
+    opacity 0.45s ease,
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cxd-term-line:not(.is-on) {
+  opacity: 0;
+  transform: translateY(0.5em);
+}
+
+/* ---------- status bar ---------- */
+
+.cxd-status {
+  display: flex;
+  align-items: center;
+  gap: 1.3em;
+  height: 2.2em;
+  padding: 0 1.2em;
+  background: #1662f0;
+  font-family: var(--mono);
+  font-size: 0.78em;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: nowrap;
+}
+
+.cxd-status span {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.cxd-status .cxd-push {
+  margin-left: auto;
+}
+
+/* =====================================================
+   FLOATING CARDS
+===================================================== */
+
+.cxd-card {
+  position: absolute;
+  z-index: 3;
+}
+
+.cxd-card-inner {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  padding: 1em 1.3em 1em 1.1em;
+  border-radius: 1.1em;
+  background: #ffffff;
+  box-shadow:
+    0 1.8em 3em -1.4em rgba(15, 60, 150, 0.45),
+    0 0 0 1px rgba(15, 60, 150, 0.05);
+  white-space: nowrap;
+  animation: cx-bob 7s ease-in-out infinite;
+}
+
+.cxd-card-label {
+  display: block;
+  font-size: 0.86em;
+  color: #6b7a99;
+}
+
+.cxd-card-title {
+  display: block;
+  font-size: 1.08em;
+  font-weight: 600;
+  color: #0d1b3e;
+}
+
+.cxd-card-value {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  margin-top: 0.1em;
+  font-size: 1.75em;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #0d1b3e;
+}
+
+.cxd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin-top: 0.4em;
+  padding: 0.2em 0.65em;
+  border-radius: 999px;
+  background: #e8f8ee;
+  font-size: 0.78em;
+  font-weight: 600;
+  color: #15803d;
+}
+
+.cxd-chip i {
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+.cxd-chip--up {
+  margin-top: 0;
+  font-size: 0.42em;
+  letter-spacing: 0;
+}
+
+/* score: top right corner */
+.cxd-card--score {
+  top: 0;
+  right: 0;
+}
+
+.cxd-ring {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 4.4em;
+  height: 4.4em;
+}
+
+.cxd-ring svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.cxd-ring circle {
+  fill: none;
+  stroke-width: 4.5;
+}
+
+.cxd-ring-track {
+  stroke: #e8f0ff;
+}
+
+.cxd-ring-bar {
+  stroke: #1662f0;
+  stroke-linecap: round;
+}
+
+.cxd-ring-value {
+  position: relative;
+  font-size: 1.3em;
+  font-weight: 700;
+  color: #0d1b3e;
+}
+
+/* traffic: hangs off the bottom edge, between the status bar items */
+.cxd-card--traffic {
+  bottom: 0;
+  left: 13.5em;
+}
+
+.cxd-card--traffic .cxd-card-inner {
+  gap: 1.4em;
+  padding-right: 1.4em;
+}
+
+.cxd-spark {
+  width: 9.5em;
+  height: 3.4em;
+  overflow: visible;
+}
+
+/* deploy toast: over the empty right side of the editor */
+.cxd-card--toast {
+  top: 47%;
+  right: 0;
+}
+
+.cxd-toast-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.9em;
+  height: 2.9em;
+  border-radius: 50%;
+  background: #e8f8ee;
+  color: #16a34a;
+}
+
+/* =====================================================
+   NARROW (phones, small tablets)
+   Bigger type, less padding, side details dropped.
+===================================================== */
+
+@container cxd (max-width: 560px) {
+  .cxd-scene {
+    --pad-top: 4.2em;
+    --pad-right: 0.6em;
+    --pad-bottom: 5.4em;
+    --pad-left: 0.6em;
+    font-size: 2.2cqw;
+  }
+
+  .cxd-activity,
+  .cxd-wide {
+    display: none;
+  }
+
+  .cxd-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cxd-card {
+    font-size: 0.82em;
+  }
+
+  .cxd-card--traffic {
+    left: auto;
+    right: 0.4em;
+  }
+
+  .cxd-card--toast {
+    top: auto;
+    bottom: 8.6em;
+  }
+}
+
+/* =====================================================
+   REDUCED MOTION
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .cxd-card-inner,
+  .cxd-caret,
+  .cxd-term-state i {
+    animation: none;
+  }
+
+  .cxd-term-line {
+    transition: none;
+  }
+}

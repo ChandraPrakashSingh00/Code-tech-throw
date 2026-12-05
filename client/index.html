@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="./public/logotech.jpg" />
+    <link rel="apple-touch-icon" href="/logotech.jpg" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#086FFD" />
+
+    <!-- Intro: keep the page hidden until the intro overlay mounts.
+         Same conditions as shouldPlayIntro() in IntroOverlay.jsx:
+         once per session, never for admin/verify, reduced motion
+         or crawlers (so bots always see the real content). -->
+    <style>
+      html[data-boot="intro"], html[data-boot="intro"] body { background: #0a0f1c; }
+      html[data-boot="intro"] #root { opacity: 0; pointer-events: none; }
+    </style>
+    <script>
+      (function () {
+        var seen = false;
+        try { seen = sessionStorage.getItem("codecps:intro") === "seen"; } catch (e) {}
+        if (
+          !seen &&
+          !/^\/(admin|verify)/.test(location.pathname) &&
+          !/bot|crawl|spider|slurp|lighthouse|headless/i.test(navigator.userAgent) &&
+          !matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+          document.documentElement.dataset.boot = "intro";
+        }
+      })();
+    </script>
+
+    <!-- Primary SEO -->
+    <title>
+      CodeCPS Technologies - Custom Software, Web, Mobile & AI Development Company
+    </title>
+
+    <meta
+      name="description"
+      content="CodeCPS Technologies is a software development company providing custom software, web development, mobile apps, cloud solutions and AI development services to help businesses grow."
+    />
+
+    <meta
+      name="keywords"
+      content="CodeCPS Technologies, software development company, web development company, mobile app development, custom software development, AI development, cloud solutions, website development company, software company in India"
+    />
+
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="CodeCPS Technologies" />
+
+    <!-- Website URL -->
+    <link
+      rel="canonical"
+      href="https://www.codecpstechnologies.in/"
+    />
+
+    <!-- Open Graph / Facebook / LinkedIn / WhatsApp -->
+    <meta property="og:type" content="website" />
+
+    <meta
+      property="og:site_name"
+      content="CodeCPS Technologies"
+    />
+
+    <meta
+      property="og:title"
+      content="CodeCPS Technologies - Custom Software, Web, Mobile & AI Development"
+    />
+
+    <meta
+      property="og:description"
+      content="Smart software, web, mobile, cloud and AI solutions built to help your business grow faster."
+    />
+
+    <meta
+      property="og:url"
+      content="https://www.codecpstechnologies.in/"
+    />
+
+    <meta
+      property="og:image"
+      content="https://www.codecpstechnologies.in/logotech.jpg"
+    />
+
+    <meta property="og:locale" content="en_IN" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <meta
+      name="twitter:title"
+      content="CodeCPS Technologies - Custom Software, Web, Mobile & AI Development"
+    />
+
+    <meta
+      name="twitter:description"
+      content="Smart software, web, mobile, cloud and AI solutions built to help your business grow faster."
+    />
+
+    <meta
+      name="twitter:image"
+      content="https://www.codecpstechnologies.in/logotech.jpg"
+    />
+
+    <!-- Google / Search Engine -->
+    <meta
+      name="application-name"
+      content="CodeCPS Technologies"
+    />
+
+    <meta
+      name="apple-mobile-web-app-title"
+      content="CodeCPS Technologies"
+    />
+
+    <!-- Static JSON-LD (visible to bots that do not execute JavaScript,
+         e.g. WhatsApp/Facebook/LinkedIn preview crawlers, some security
+         scanners). Page-specific schema is added on top of this at
+         runtime via the SEO component. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "@id": "https://www.codecpstechnologies.in/#organization",
+        "name": "CodeCPS Technologies",
+        "legalName": "CodeCPS Technologies",
+        "alternateName": "CodeCPS",
+        "url": "https://www.codecpstechnologies.in/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://www.codecpstechnologies.in/logo.png"
+        },
+        "image": "https://www.codecpstechnologies.in/logo.png",
+        "description": "CodeCPS Technologies is a software development company based in Greater Noida West, Uttar Pradesh, India, providing custom software, web development, mobile app development, UI/UX design, e-commerce and AI-driven digital solutions to help businesses grow.",
+        "foundingDate": "2025-08-22",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "14 Avenue, Gaur City 2, Near Brahma Mandir",
+          "addressLocality": "Greater Noida West",
+          "addressRegion": "Uttar Pradesh",
+          "postalCode": "201009",
+          "addressCountry": "IN"
+        },
+        "contactPoint": [
+          {
+            "@type": "ContactPoint",
+            "telephone": "+91-8920480415",
+            "email": "codecpstechnologies@gmail.com",
+            "contactType": "customer service",
+            "areaServed": "IN",
+            "availableLanguage": ["en", "hi"]
+          }
+        ],
+        "sameAs": [
+          "https://www.instagram.com/codecpstechnologies/"
+        ]
+      }
+    </script>
+  </head>
+
+  <body>
+    <div id="root"></div>
+
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

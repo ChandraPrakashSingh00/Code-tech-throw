@@ -1,0 +1,644 @@
+/* =====================================================
+   MOTION SYSTEM
+   Design tokens, keyframes and shared animated pieces
+   (scroll progress, shooting stars, intro, buttons).
+   Brand colours stay CodeCPS blue — change the tokens
+   below to re-theme every animated element at once.
+===================================================== */
+
+:root {
+  --cx-primary: #086ffd;
+  --cx-primary-dark: #0558d0;
+  --cx-sky: #38b6ff;
+  --cx-grad: linear-gradient(120deg, #0757f5 0%, #2ea2ff 100%);
+  --cx-grad-text: linear-gradient(90deg, #0a5cff, #1f8bff);
+  --cx-ink: #14161a;
+  --cx-ink-2: #2b2f36;
+  --cx-gray: #667085;
+  --cx-mute: #98a2b3;
+  --cx-line: #eef1f6;
+  --cx-bg-soft: #f5f9ff;
+  --cx-bg-tint: #edf4ff;
+  --cx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --cx-shadow-card: 0 2px 10px rgba(8, 111, 253, 0.06), 0 8px 24px rgba(56, 182, 255, 0.07);
+  --cx-shadow-pop: 0 26px 54px -26px rgba(17, 17, 17, 0.34);
+  --cx-shadow-brand: 0 16px 40px rgba(8, 111, 253, 0.3);
+}
+
+/* Lenis owns smooth scrolling while it runs; the global
+   `scroll-behavior: smooth` in index.css would fight it. */
+html.lenis.lenis-smooth,
+html.lenis.lenis-smooth * {
+  scroll-behavior: auto !important;
+}
+
+/* =====================================================
+   KEYFRAMES
+===================================================== */
+
+@keyframes cx-rise {
+  from { opacity: 0; transform: translateY(26px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cx-page-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cx-drift {
+  0%, 100% { transform: translate(0); }
+  33% { transform: translate(10px, -14px); }
+  66% { transform: translate(-8px, 8px); }
+}
+
+@keyframes cx-bob {
+  0%, 100% { transform: translate(0); }
+  33% { transform: translate(3px, -5px); }
+  66% { transform: translate(-3px, 3px); }
+}
+
+@keyframes cx-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes cx-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 0.75; transform: scale(1.12); }
+}
+
+/* organic blob that slowly changes shape */
+@keyframes cx-morph {
+  0%, 100% { border-radius: 58% 42% 55% 45% / 48% 60% 40% 52%; transform: rotate(0deg); }
+  33% { border-radius: 45% 55% 40% 60% / 58% 42% 58% 42%; transform: rotate(4deg); }
+  66% { border-radius: 52% 48% 62% 38% / 42% 55% 45% 58%; transform: rotate(-3deg); }
+}
+
+/* leaves swaying from their base */
+@keyframes cx-sway {
+  0%, 100% { transform: rotate(var(--leaf-rot, 0deg)); }
+  50% { transform: rotate(calc(var(--leaf-rot, 0deg) + 4deg)); }
+}
+
+@keyframes cx-glow {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@keyframes cx-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes cx-spin-rev {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes cx-dash {
+  to { stroke-dashoffset: -40; }
+}
+
+@keyframes cx-caret {
+  50% { opacity: 0; }
+}
+
+@keyframes cx-shine {
+  0% { transform: translateX(-160%) skewX(-14deg); }
+  60%, 100% { transform: translateX(560%) skewX(-14deg); }
+}
+
+@keyframes cx-marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* =====================================================
+   PAGE ENTER (route change)
+   `backwards` (not `both`): once finished the wrapper keeps
+   no transform, so position:fixed children stay viewport-
+   relative.
+===================================================== */
+
+.cx-page {
+  animation: cx-page-in 0.7s var(--cx-ease) backwards;
+}
+
+/* =====================================================
+   BUTTON SHINE — a light sweep across on hover.
+   Add `cx-shine` to any button; it keeps its own design.
+===================================================== */
+
+.cx-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.cx-shine::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skew(-18deg);
+  transition: left 0.6s;
+  pointer-events: none;
+}
+
+.cx-shine:hover::after {
+  left: 130%;
+}
+
+/* two labels stacked in one grid cell, swapped on hover */
+.cx-rotate {
+  display: inline-grid;
+  place-items: center;
+  line-height: 1;
+}
+
+.cx-rotate > span {
+  grid-area: 1 / 1;
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.cx-rotate__b {
+  opacity: 0;
+  transform: translateY(0.7em);
+}
+
+.cx-rotate-host:hover .cx-rotate__a,
+.cx-rotate-host:focus-visible .cx-rotate__a {
+  opacity: 0;
+  transform: translateY(-0.7em);
+}
+
+.cx-rotate-host:hover .cx-rotate__b,
+.cx-rotate-host:focus-visible .cx-rotate__b {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* =====================================================
+   SCROLL PROGRESS
+===================================================== */
+
+.cx-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5000;
+  height: 3px;
+  transform-origin: 0 50%;
+  background: var(--cx-grad);
+  pointer-events: none;
+}
+
+/* =====================================================
+   SHOOTING STARS
+===================================================== */
+
+.cx-star {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 380px;
+  height: 2.5px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transform-origin: 100% 50%;
+  background: linear-gradient(
+    to right,
+    rgba(56, 182, 255, 0),
+    rgba(56, 160, 255, 0.22) 38%,
+    rgba(31, 139, 255, 0.55) 74%,
+    rgba(8, 111, 253, 0.85)
+  );
+}
+
+.cx-star::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 42%, #eaf4ff, #38b6ff 38%, rgba(8, 111, 253, 0.35) 70%, transparent);
+  box-shadow: 0 0 8px 2px rgba(56, 182, 255, 0.5), 0 0 20px 7px rgba(8, 111, 253, 0.22);
+}
+
+/* =====================================================
+   INTRO — "Build & Launch"
+   A logo inside a filling progress ring, a build log that
+   ticks off the services, the CODECPS wordmark, then the
+   screen splits open (top half up, bottom half down).
+===================================================== */
+
+html[data-boot="intro"],
+html[data-boot="intro"] body {
+  background: #0a0f1c;
+}
+
+html[data-boot="intro"] #root,
+.cx-intro-active #root {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cx-intro-active #root *,
+.cx-intro-active #root *::before,
+.cx-intro-active #root *::after {
+  animation-play-state: paused !important;
+}
+
+html.cx-intro-active,
+html.cx-intro-active body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+.cx-intro {
+  --intro-bg: #0a0f1c;
+  --intro-blue: #3d8bff;
+  --intro-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  overflow: hidden;
+  color: #fff;
+  font-family: Inter, sans-serif;
+}
+
+.cx-intro--leaving {
+  pointer-events: none;
+}
+
+/* the two halves that split open at the end */
+.cx-intro__half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  overflow: hidden;
+  background: var(--intro-bg);
+  will-change: transform;
+}
+
+.cx-intro__half--top {
+  top: 0;
+}
+
+.cx-intro__half--bottom {
+  bottom: 0;
+}
+
+/* blueprint grid, drawn on each half so it leaves with it */
+.cx-intro__half::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 198%;
+  background-image:
+    linear-gradient(rgba(124, 183, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124, 183, 255, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 15%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 15%, transparent 75%);
+}
+
+.cx-intro__half--top::before {
+  top: 0;
+}
+
+.cx-intro__half--bottom::before {
+  bottom: 0;
+}
+
+.cx-intro__seam {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  height: 2px;
+  margin-top: -1px;
+  background: linear-gradient(90deg, transparent, #6fb0ff 30%, #fff 50%, #6fb0ff 70%, transparent);
+  box-shadow: 0 0 18px 2px rgba(61, 139, 255, 0.6);
+  pointer-events: none;
+}
+
+.cx-intro__content {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+}
+
+.cx-intro__glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 70vmin;
+  height: 70vmin;
+  margin: -35vmin 0 0 -35vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, rgba(61, 139, 255, 0.28), rgba(61, 139, 255, 0.06) 60%, transparent);
+  animation: cx-pulse 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* blueprint frame corners */
+.cx-intro__corner {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 0 solid rgba(124, 183, 255, 0.55);
+}
+
+.cx-intro__corner--tl { top: 24px; left: 24px; border-top-width: 1.5px; border-left-width: 1.5px; }
+.cx-intro__corner--tr { top: 24px; right: 24px; border-top-width: 1.5px; border-right-width: 1.5px; }
+.cx-intro__corner--bl { bottom: 24px; left: 24px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.cx-intro__corner--br { bottom: 24px; right: 24px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+.cx-intro__top {
+  position: absolute;
+  top: 34px;
+  left: 64px;
+  right: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cx-intro__label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 11.5px/1 var(--intro-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.cx-intro__label::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3ddc97;
+  box-shadow: 0 0 10px #3ddc97;
+}
+
+.cx-intro__skip {
+  padding: 9px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+  font: 500 12px/1 var(--intro-mono);
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  transition: color 0.25s, border-color 0.25s, background 0.25s;
+}
+
+.cx-intro__skip:hover,
+.cx-intro__skip:focus-visible {
+  outline: none;
+  border-color: var(--intro-blue);
+  background: rgba(61, 139, 255, 0.12);
+  color: #fff;
+}
+
+/* centre stack */
+.cx-intro__stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.cx-intro__ring {
+  --ring: clamp(150px, 24vmin, 220px);
+  position: relative;
+  width: var(--ring);
+  height: var(--ring);
+  display: grid;
+  place-items: center;
+}
+
+.cx-intro__ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.cx-intro__orbit {
+  position: absolute;
+  inset: -16px;
+  border: 1px dashed rgba(124, 183, 255, 0.28);
+  border-radius: 50%;
+  animation: cx-spin 14s linear infinite;
+}
+
+.cx-intro__orbit::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: #6fb0ff;
+  box-shadow: 0 0 12px #3d8bff;
+}
+
+.cx-intro__mark {
+  position: relative;
+  width: 58%;
+  height: 58%;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px rgba(61, 139, 255, 0.12), 0 20px 50px -10px rgba(61, 139, 255, 0.7);
+}
+
+.cx-intro__mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cx-intro__mark-shine {
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.75), transparent 62%);
+}
+
+.cx-intro__word {
+  display: flex;
+  margin-top: 40px;
+  overflow: hidden;
+  font: 800 clamp(34px, 6vw, 62px)/1.05 Inter, sans-serif;
+  letter-spacing: 0.06em;
+}
+
+.cx-intro__word span {
+  display: inline-block;
+}
+
+.cx-intro__word .is-accent {
+  color: #5aa2ff;
+}
+
+.cx-intro__sub {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+  font: 500 12px/1 var(--intro-mono);
+  letter-spacing: 0.5em;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.cx-intro__sub::before,
+.cx-intro__sub::after {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: rgba(124, 183, 255, 0.5);
+}
+
+.cx-intro__tagline {
+  margin: 22px 0 0;
+  font: 500 clamp(14px, 1.6vw, 16px)/1.4 Inter, sans-serif;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.cx-intro__tagline em {
+  font-style: normal;
+  font-weight: 700;
+  color: #6fb0ff;
+}
+
+/* bottom bar: build log + percentage */
+.cx-intro__bottom {
+  position: absolute;
+  left: 64px;
+  right: 64px;
+  bottom: 40px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.cx-intro__log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 500 12.5px/1 var(--intro-mono);
+}
+
+.cx-intro__log li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 11px;
+  color: rgba(255, 255, 255, 0.3);
+  transition: color 0.3s;
+}
+
+.cx-intro__log li.is-done {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.cx-intro__tick {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.cx-intro__spinner {
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  border-top-color: var(--intro-blue);
+  border-radius: 50%;
+  animation: cx-spin 0.8s linear infinite;
+}
+
+.cx-intro__check {
+  color: #3ddc97;
+  font-weight: 700;
+}
+
+.cx-intro__percent {
+  font: 600 clamp(40px, 6vw, 72px)/0.9 var(--intro-mono);
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.cx-intro__percent small {
+  margin-left: 4px;
+  font-size: 0.4em;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+@media (max-width: 640px) {
+  .cx-intro__corner--tl,
+  .cx-intro__corner--tr { top: 14px; }
+
+  .cx-intro__corner--bl,
+  .cx-intro__corner--br { bottom: 14px; }
+
+  .cx-intro__corner--tl,
+  .cx-intro__corner--bl { left: 14px; }
+
+  .cx-intro__corner--tr,
+  .cx-intro__corner--br { right: 14px; }
+
+  .cx-intro__top {
+    top: 24px;
+    left: 30px;
+    right: 30px;
+  }
+
+  .cx-intro__bottom {
+    left: 30px;
+    right: 30px;
+    bottom: 30px;
+    justify-content: center;
+  }
+
+  .cx-intro__log {
+    display: none;
+  }
+
+  .cx-intro__sub {
+    letter-spacing: 0.35em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cx-intro {
+    display: none;
+  }
+
+  .cx-page {
+    animation: none;
+  }
+}
