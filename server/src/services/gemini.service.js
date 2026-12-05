@@ -1,16 +1,34 @@
 const { GoogleGenAI } = require("@google/genai");
 
-const apiKey = process.env.GEMINI_API_KEY;
+/*
+============================================================
+  GEMINI CLIENT (created on first use)
+  Not at import time: a missing GEMINI_API_KEY then only
+  breaks the AI chat route. Throwing here on import crashed
+  the whole server, so on Vercel every API route (admin,
+  internship, certificate) failed too.
+============================================================
+*/
 
-if (!apiKey) {
-  throw new Error(
-    "GEMINI_API_KEY is missing in .env file"
-  );
-}
+let ai = null;
 
-const ai = new GoogleGenAI({
-  apiKey: apiKey,
-});
+const getClient = () => {
+  if (!ai) {
+    const apiKey = process.env.GEMINI_API_KEY;
+
+    if (!apiKey) {
+      throw new Error(
+        "GEMINI_API_KEY is missing (set it in .env locally, or in Vercel > Settings > Environment Variables)"
+      );
+    }
+
+    ai = new GoogleGenAI({
+      apiKey: apiKey,
+    });
+  }
+
+  return ai;
+};
 
 /*
 ============================================================
@@ -148,7 +166,7 @@ const generateAIResponse = async (
     */
 
     const response =
-      await ai.models.generateContent({
+      await getClient().models.generateContent({
         model: "gemini-3-flash-preview",
 
         contents: contents,

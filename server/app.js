@@ -32,12 +32,25 @@ app.disable("x-powered-by");
 /*
 ============================================================
   DATABASE CONNECTION
-  On Vercel serverless, this runs once per cold start and
-  mongoose caches the connection internally.
+  Opened at cold start; the error is already logged inside
+  connectDB, and an unhandled rejection here would crash the
+  function. Routes that use the database wait for it with
+  `requireDB`, which also retries if the first attempt failed.
 ============================================================
 */
 
-connectDB();
+connectDB().catch(() => {});
+
+const requireDB = (req, res, next) => {
+  connectDB()
+    .then(() => next())
+    .catch(() =>
+      res.status(503).json({
+        success: false,
+        message: "Database unavailable, please try again",
+      })
+    );
+};
 
 
 app.use(helmet());
@@ -65,9 +78,9 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/ai", aiRoutes);
-app.use("/api/internship", internshipRoutes);
-app.use("/api/admin", adminRoutes);
-app.use("/api/certificate", certificateRoutes);
+app.use("/api/internship", requireDB, internshipRoutes);
+app.use("/api/admin", requireDB, adminRoutes);
+app.use("/api/certificate", requireDB, certificateRoutes);
 
 app.use((req, res) => {
   return res.status(404).json({
